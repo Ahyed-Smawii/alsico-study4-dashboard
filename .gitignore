@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Local environment & secrets (keep .env.example)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Keys & logs
+*.pem
+*.p12
+*.key
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

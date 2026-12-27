@@ -1,0 +1,127 @@
+{
+  "_notice": "SYNTHETIC NON-PRODUCTION EXAMPLE — ALL VALUES ARE FICTITIOUS. Never import or display as real ALSICO factory planning data.",
+  "format": "alsico-study4-schedule-export",
+  "schemaVersion": "1.0.0",
+  "contractVersion": "1.0.0",
+  "contractStatus": "provisional-pending-alsico-signoff",
+  "exportId": "schexp-synthetic-0001",
+  "exportedAt": "2026-12-26T22:30:00.000Z",
+  "sourceApplication": {
+    "id": "alsico-study4-dashboard",
+    "name": "ALSICO Study 4 Dashboard",
+    "version": "0.1.0"
+  },
+  "dataOwnership": {
+    "owner": "Alsico — Production Planning / Study 4",
+    "sourceOfTruth": "Immutable validated schedule version stored inside ALSICO Study 4 Dashboard",
+    "rule": "Read-only derived export. Consumers must never write directly to Study 4 storage or ALSICO QC IndexedDB."
+  },
+  "exportPermissions": {
+    "localExport": "authorized on this workstation",
+    "externalTransfer": "requires ALSICO-approved data-sharing policy and transport mechanism",
+    "externalSynchronization": "not-configured — no network transport exists in this version"
+  },
+  "scope": {
+    "businessDate": null,
+    "productionLine": null,
+    "fullVersion": true
+  },
+  "scheduleVersion": {
+    "versionId": "schv-synthetic-0001",
+    "revisionLabel": "SYNTH-PLAN-R1",
+    "sequenceNumber": 1,
+    "status": "published",
+    "supersedesVersionId": null,
+    "restoredFromVersionId": null,
+    "revisionReason": "Synthetic schema illustration only.",
+    "coveredDateRange": {
+      "from": "2026-12-28",
+      "to": "2026-12-28"
+    },
+    "createdAt": "2026-12-26T22:25:00.000Z"
+  },
+  "sourceProvenance": {
+    "sourceSystem": "manual-csv-planning",
+    "sourceSystemLabel": "Synthetic Test CSV",
+    "fileName": "synthetic-valid-semicolon.csv",
+    "fileType": "csv",
+    "sheetName": null,
+    "headerRow": 1,
+    "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "mappingProfileId": null,
+    "importedAt": "2026-12-26T22:25:00.000Z"
+  },
+  "idempotency": {
+    "stableVersionKey": "versionId",
+    "stableEntryKey": "scheduleEntryId",
+    "compositeBusinessKey": [
+      "businessDate",
+      "productionLine",
+      "orderNumber",
+      "shift",
+      "sequenceInDay"
+    ],
+    "rule": "Deduplicate versions by versionId and rows by scheduleEntryId. Never apply a revoked or superseded version over a newer active version."
+  },
+  "validationSummary": {
+    "totalSourceRows": 2,
+    "validRows": 2,
+    "rowsWithErrors": 0,
+    "blockingErrors": 0,
+    "warnings": 0,
+    "infos": 0,
+    "canPublish": true,
+    "qcCompatibilityCheck": "passed"
+  },
+  "diffSummary": {
+    "comparedAgainstVersionId": null,
+    "added": 2,
+    "modified": 0,
+    "unchanged": 0,
+    "removed": 0
+  },
+  "recordCounts": {
+    "entries": 2,
+    "distinctOrders": 2,
+    "distinctLines": 2
+  },
+  "quantityMappingNotice": "dailyScheduledQuantity and totalOrderQuantity are intentionally kept separate until ALSICO confirms which field maps to QC orders.quantitePlanifiee.",
+  "entries": [
+    {
+      "schemaVersion": "1.0.0",
+      "recordType": "production-schedule-entry",
+      "scheduleEntryId": "schv-synthetic-0001-e0001",
+      "businessDate": "2026-12-28",
+      "productionLine": "SYNTH-LINE-A",
+      "productionLineRaw": "SYNTH-LINE-A",
+      "orderNumber": "SYNTH-OF-1001",
+      "productReference": "SYNTH-REF-001",
+      "productDesignation": "Synthetic Jacket Item",
+      "dailyScheduledQuantity": 100,
+      "totalOrderQuantity": 400,
+      "sequenceInDay": 1,
+      "shift": "morning",
+      "entryStatus": "active",
+      "sourceRowNumber": 2,
+      "sourceExtras": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "recordType": "production-schedule-entry",
+      "scheduleEntryId": "schv-synthetic-0001-e0002",
+      "businessDate": "2026-12-28",
+      "productionLine": "SYNTH-LINE-B",
+      "productionLineRaw": "SYNTH-LINE-B",
+      "orderNumber": "SYNTH-OF-1002",
+      "productReference": "SYNTH-REF-002",
+      "productDesignation": null,
+      "dailyScheduledQuantity": 75,
+      "totalOrderQuantity": null,
+      "sequenceInDay": null,
+      "shift": null,
+      "entryStatus": "active",
+      "sourceRowNumber": 3,
+      "sourceExtras": null
+    }
+  ]
+}

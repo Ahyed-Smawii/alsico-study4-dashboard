@@ -1,0 +1,86 @@
+:root {
+  /* Core Surfaces — Precision Industrial Obsidian / Slate */
+  --bg-canvas: #070b12;
+  --bg-sidebar: #0a1019;
+  --bg-card: #0f1622;
+  --bg-card-hover: #121b2a;
+  --bg-card-alt: #131c2b;
+  --bg-elevated: #172235;
+  --bg-row: #182334;
+  --bg-input: #0c121d;
+  --bg-nav-hover: rgba(59, 130, 246, 0.08);
+  --bg-nav-active: linear-gradient(90deg, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0.04) 100%);
+
+  /* Refined Hairline Borders */
+  --border-sidebar: rgba(148, 163, 184, 0.11);
+  --border-card: rgba(148, 163, 184, 0.12);
+  --border-card-hover: rgba(96, 165, 250, 0.30);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-control: rgba(148, 163, 184, 0.24);
+  --border-focus: #3b82f6;
+
+  /* Typography */
+  --text-white: #f8fafc;
+  --text-primary: #e2e8f0;
+  --text-secondary: #9fb0c6;
+  --text-subtle: #7c90aa;
+  --text-muted: #5d728e;
+
+  /* Cohesive Industrial Brand & Semantic Accents */
+  /* Primary: Precision Steel Cobalt */
+  --accent-cyan: #3b82f6;
+  --accent-cyan-bright: #60a5fa;
+  --accent-cyan-soft: #93c5fd;
+  --accent-cyan-bg: rgba(59, 130, 246, 0.13);
+  --accent-cyan-border: rgba(96, 165, 250, 0.36);
+
+  /* Secondary: Industrial Teal (capacity / balance) */
+  --accent-teal: #14b8a6;
+  --accent-teal-soft: #5eead4;
+  --accent-teal-bg: rgba(20, 184, 166, 0.12);
+  --accent-teal-border: rgba(45, 212, 191, 0.34);
+
+  /* Tertiary: Soft Slate Indigo (simulation / predictive / chips) */
+  --accent-lavender: #818cf8;
+  --accent-purple-chip: rgba(99, 102, 241, 0.15);
+  --accent-purple-text: #a5b4fc;
+  --accent-lavender-bg: rgba(129, 140, 248, 0.12);
+  --accent-lavender-border: rgba(129, 140, 248, 0.36);
+
+  /* Refined Semantic States */
+  --status-ok: #10b981;
+  --status-ok-text: #34d399;
+  --status-ok-bg: rgba(16, 185, 129, 0.12);
+  --status-ok-border: rgba(52, 211, 153, 0.32);
+
+  --status-warn: #f59e0b;
+  --status-warn-text: #fbbf24;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-warn-border: rgba(251, 191, 36, 0.34);
+
+  --status-err: #f43f5e;
+  --status-err-text: #fb7185;
+  --status-err-bg: rgba(244, 63, 94, 0.12);
+  --status-err-border: rgba(251, 113, 133, 0.34);
+
+  --status-neutral-bg: rgba(148, 163, 184, 0.10);
+  --status-neutral-border: rgba(148, 163, 184, 0.22);
+
+  /* Radii & Layout */
+  --radius-card: 16px;
+  --radius-inner: 11px;
+  --radius-input: 9px;
+  --radius-pill: 999px;
+  --sidebar-w: 268px;
+  --topbar-h: 64px;
+
+  /* Fonts (works offline without CDN requirement) */
+  --font-sans: 'Inter', 'Segoe UI', 'Roboto', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+
+  /* Layered Elevation */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px -12px rgba(2, 6, 16, 0.65);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 36px -12px rgba(2, 6, 16, 0.8);
+  --shadow-primary: 0 6px 18px -6px rgba(59, 130, 246, 0.55), 0 1px 0 rgba(255, 255, 255, 0.22) inset;
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.68);
+}

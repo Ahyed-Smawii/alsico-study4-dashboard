@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alsico.local/schemas/alsico-study4-schedule-export.v1.schema.json",
+  "title": "ALSICO Study 4 Normalized Schedule Export v1.0.0 (Provisional)",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "contractVersion",
+    "exportId",
+    "exportedAt",
+    "sourceApplication",
+    "scheduleVersion",
+    "sourceProvenance",
+    "idempotency",
+    "recordCounts",
+    "entries"
+  ],
+  "properties": {
+    "format": { "const": "alsico-study4-schedule-export" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "contractVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "contractStatus": { "type": "string" },
+    "exportId": { "type": "string", "minLength": 1 },
+    "exportedAt": { "type": "string", "minLength": 10 },
+    "sourceApplication": {
+      "type": "object",
+      "required": ["id", "name", "version"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "scheduleVersion": {
+      "type": "object",
+      "required": ["versionId", "revisionLabel", "sequenceNumber", "status"],
+      "properties": {
+        "versionId": { "type": "string" },
+        "revisionLabel": { "type": "string" },
+        "sequenceNumber": { "type": "integer", "minimum": 1 },
+        "status": { "enum": ["published", "superseded", "revoked"] },
+        "supersedesVersionId": { "type": ["string", "null"] },
+        "restoredFromVersionId": { "type": ["string", "null"] },
+        "revisionReason": { "type": "string" },
+        "coveredDateRange": {
+          "type": "object",
+          "properties": {
+            "from": { "type": ["string", "null"] },
+            "to": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "sourceProvenance": {
+      "type": "object",
+      "required": ["sourceSystem", "fileName", "fileType", "importedAt"],
+      "properties": {
+        "sourceSystem": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileType": { "type": "string" },
+        "sheetName": { "type": ["string", "null"] },
+        "headerRow": { "type": "integer", "minimum": 1 },
+        "fileSha256": { "type": ["string", "null"] },
+        "importedAt": { "type": "string" }
+      }
+    },
+    "idempotency": {
+      "type": "object",
+      "required": ["stableVersionKey", "stableEntryKey", "compositeBusinessKey"]
+    },
+    "recordCounts": {
+      "type": "object",
+      "required": ["entries", "distinctOrders", "distinctLines"],
+      "properties": {
+        "entries": { "type": "integer", "minimum": 0 },
+        "distinctOrders": { "type": "integer", "minimum": 0 },
+        "distinctLines": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["schemaVersion", "recordType", "scheduleEntryId", "entryStatus"],
+        "properties": {
+          "schemaVersion": { "type": "string" },
+          "recordType": { "const": "production-schedule-entry" },
+          "scheduleEntryId": { "type": "string", "minLength": 1 },
+          "businessDate": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "productionLine": { "type": ["string", "null"], "maxLength": 60 },
+          "productionLineRaw": { "type": ["string", "null"] },
+          "orderNumber": { "type": ["string", "null"], "maxLength": 40 },
+          "productReference": { "type": ["string", "null"], "maxLength": 60 },
+          "productDesignation": { "type": ["string", "null"], "maxLength": 120 },
+          "dailyScheduledQuantity": { "type": ["integer", "null"], "minimum": 1, "maximum": 100000 },
+          "totalOrderQuantity": { "type": ["integer", "null"], "minimum": 1 },
+          "sequenceInDay": { "type": ["integer", "null"], "minimum": 1 },
+          "shift": { "type": ["string", "null"] },
+          "entryStatus": { "const": "active" },
+          "sourceRowNumber": { "type": ["integer", "null"] },
+          "sourceExtras": { "type": ["object", "null"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+Date;Ligne;Numero OF;Reference;Designation;Qte Jour;Qte Totale;Sequence;Equipe
+04/05/2026;SYNTH-L1;SYNTH-OF-201;1.23E+08;Bad Sci Ref;50;40;1;matin
+2026-13-40;SYNTH-L1;;SYNTH-R02;Bad Date And Missing OF;-5;100;1;matin
+2026-12-28;SYNTH-L1;SYNTH-OF-202;SYNTH-R03;Exact Dupe;30;100;1;matin
+2026-12-28;SYNTH-L1;SYNTH-OF-202;SYNTH-R03;Exact Dupe;30;100;1;matin
+2026-12-28;SYNTH-L1;SYNTH-OF-203;SYNTH-R04;Huge Qty;150000;200000;2;matin
+2026-12-28;SYNTH-L2;SYNTH-OF-203;SYNTH-R99;Conflicting Ref;10;200000;2;matin

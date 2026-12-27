@@ -1,0 +1,4 @@
+﻿Date;Ligne;Numero OF;Reference;Designation;Qte Jour;Qte Totale;Sequence;Equipe;Client_Extra
+2026-12-28;SYNTH-L1;SYNTH-OF-101;009451;Veste Synthetique Test;150;480;1;matin;TEST-CUST-A
+2026-12-29;SYNTH-L1;SYNTH-OF-101;009451;Veste Synthetique Test;140;480;1;matin;TEST-CUST-A
+2026-12-29;SYNTH-L3;SYNTH-OF-103;SYNTH-R03;Gilet Synthetique Test;60;60;1;apres-midi;TEST-CUST-C
