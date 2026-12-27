@@ -23,6 +23,7 @@ export function AppShell({
   activeVersion,
   qcEventsCount = 0,
   isDemoMode = false,
+  supabaseUser = null,
   onToggleDemo,
   children,
 }) {
@@ -138,9 +139,26 @@ export function AppShell({
                 )}
               </>
             )}
-            <StatusBadge tone="neutral" title="Aucune API distante ni connexion Divatex active — import manuel autorisé uniquement">
-              Hors ligne
-            </StatusBadge>
+            <button
+              type="button"
+              onClick={() => handleNav('sync-kaizen')}
+              title={
+                supabaseUser
+                  ? `Connecté à Supabase (${supabaseUser.email} — ${supabaseUser.role}). Cliquer pour ouvrir Synchro & Kaizen.`
+                  : 'Ouvrir Synchro & Kaizen pour se connecter à Supabase'
+              }
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+                display: 'inline-flex',
+              }}
+            >
+              <StatusBadge tone={supabaseUser ? 'ok' : 'warn'}>
+                {supabaseUser ? `Connecté · ${supabaseUser.role}` : 'Connexion Supabase'}
+              </StatusBadge>
+            </button>
           </div>
         </header>
 

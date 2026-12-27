@@ -179,6 +179,7 @@ export function App() {
       activeVersion={view.activeVersion}
       qcEventsCount={view.qcEvents.length}
       isDemoMode={isDemoMode}
+      supabaseUser={supabaseUser}
       onToggleDemo={handleToggleDemo}
     >
       {isDemoMode && <DemoWatermarkBanner onExitDemo={handleToggleDemo} />}
