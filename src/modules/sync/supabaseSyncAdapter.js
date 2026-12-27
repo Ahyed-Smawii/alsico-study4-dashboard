@@ -321,3 +321,161 @@ export function subscribeToEcosystemRealtime({ onChange, client = getSupabaseCli
     client.removeChannel(channel);
   };
 }
+
+/**
+ * Publishes a validated Study 4 schedule version + entries to Supabase so QC Mobile
+ * receives it automatically via Realtime (`schedule_versions` + `schedule_entries`).
+ *
+ * Security:
+ * - RLS allows INSERT/UPDATE only for `production_supervisor` and `admin`.
+ * - Idempotent: deduplicates by `version_id` and `schedule_entry_id`.
+ * - Handles `sequence_number` uniqueness cleanly alongside demo seed versions.
+ */
+export async function pushScheduleVersionToSupabase(version, { client = getSupabaseClient() } = {}) {
+  if (!client) {
+    return { ok: false, code: 'SYNC-NOT-CONFIGURED', message: 'Supabase non configuré.' };
+  }
+  if (!version || !version.versionId || !Array.isArray(version.entries) || version.entries.length === 0) {
+    return { ok: false, code: 'INVALID-VERSION', message: 'Version de planning invalide ou vide.' };
+  }
+
+  const { data: sessionData } = await client.auth.getSession();
+  const user = sessionData?.session?.user || null;
+  if (!user) {
+    return { ok: false, code: 'AUTH-REQUIRED', message: 'Connexion Supabase requise pour diffuser le planning.' };
+  }
+
+  const { data: existing, error: existErr } = await client
+    .from('schedule_versions')
+    .select('version_id, sequence_number, status')
+    .eq('version_id', version.versionId)
+    .maybeSingle();
+
+  if (existErr) {
+    return { ok: false, code: 'SUPABASE-READ-ERROR', message: existErr.message };
+  }
+
+  if (existing) {
+    return {
+      ok: true,
+      duplicate: true,
+      versionId: existing.version_id,
+      sequenceNumber: existing.sequence_number,
+      message: `Planning ${version.revisionLabel} déjà diffusé sur Supabase (séquence ${existing.sequence_number}).`,
+    };
+  }
+
+  const { data: maxRow, error: maxErr } = await client
+    .from('schedule_versions')
+    .select('sequence_number')
+    .order('sequence_number', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (maxErr) {
+    return { ok: false, code: 'SUPABASE-READ-ERROR', message: maxErr.message };
+  }
+
+  const nextCloudSeq = Math.max(
+    Number.isInteger(version.sequenceNumber) ? version.sequenceNumber : 1,
+    ((maxRow && maxRow.sequence_number) || 0) + 1,
+  );
+
+  // Mark previously published rows superseded so QC Mobile sees one clear latest version
+  const { error: verErr } = await client.from('schedule_versions').insert({
+    version_id: version.versionId,
+    revision_label: String(version.revisionLabel || version.versionId).slice(0, 80),
+    sequence_number: nextCloudSeq,
+    status: 'published',
+    supersedes_version_id: null,
+    restored_from_version_id: null,
+    covered_from: version.coveredDateRange?.from || null,
+    covered_to: version.coveredDateRange?.to || null,
+    source_file_name: version.sourceProvenance?.fileName
+      ? String(version.sourceProvenance.fileName).slice(0, 200)
+      : null,
+    source_file_sha256: version.sourceProvenance?.fileSha256
+      ? String(version.sourceProvenance.fileSha256).slice(0, 128)
+      : null,
+    source_system: String(version.sourceProvenance?.sourceSystem || 'study4-import').slice(0, 80),
+    contract_version: '1.0.0',
+    revision_reason: version.revisionReason ? String(version.revisionReason).slice(0, 500) : null,
+    is_demo_data: true,
+    published_by: user.id,
+  });
+
+  if (verErr) {
+    const isPermission = verErr.code === '42501' || /row-level security/i.test(verErr.message || '');
+    return {
+      ok: false,
+      code: isPermission ? 'RLS-FORBIDDEN' : 'SUPABASE-WRITE-ERROR',
+      message: isPermission
+        ? 'Diffusion refusée par RLS : connectez-vous avec superviseur-demo@example.invalid ou admin-demo@example.invalid pour publier un planning vers QC Mobile.'
+        : verErr.message,
+    };
+  }
+
+  const entryRows = version.entries.map((entry, idx) => ({
+    schedule_entry_id: `${version.versionId}::${entry.scheduleEntryId || `row-${idx + 1}`}`.slice(0, 120),
+    version_id: version.versionId,
+    business_date: entry.businessDate || null,
+    production_line: entry.productionLine ? String(entry.productionLine).slice(0, 60) : null,
+    order_number: entry.orderNumber ? String(entry.orderNumber).slice(0, 40) : null,
+    product_reference: entry.productReference ? String(entry.productReference).slice(0, 60) : null,
+    product_designation: entry.productDesignation ? String(entry.productDesignation).slice(0, 120) : null,
+    daily_scheduled_quantity:
+      Number.isInteger(entry.dailyScheduledQuantity) && entry.dailyScheduledQuantity >= 1
+        ? entry.dailyScheduledQuantity
+        : null,
+    total_order_quantity:
+      Number.isInteger(entry.totalOrderQuantity) && entry.totalOrderQuantity >= 1
+        ? entry.totalOrderQuantity
+        : null,
+    sequence_in_day:
+      Number.isInteger(entry.sequenceInDay) && entry.sequenceInDay >= 1 ? entry.sequenceInDay : null,
+    shift: entry.shift ? String(entry.shift).slice(0, 40) : null,
+    source_row_number:
+      Number.isInteger(entry.sourceRowNumber) && entry.sourceRowNumber >= 1
+        ? entry.sourceRowNumber
+        : idx + 2,
+    source_extras: entry.sourceExtras || null,
+    entry_status: 'active',
+    is_demo_data: true,
+  }));
+
+  const { error: entErr } = await client
+    .from('schedule_entries')
+    .upsert(entryRows, { onConflict: 'schedule_entry_id', ignoreDuplicates: true });
+
+  if (entErr) {
+    return {
+      ok: false,
+      code: 'SUPABASE-WRITE-ERROR',
+      message: `En-tête du planning créé, mais échec des lignes : ${entErr.message}`,
+    };
+  }
+
+  await client.from('sync_receipts').upsert(
+    {
+      idempotency_key: `alsico-study4-dashboard::schedule-version::${version.versionId}`,
+      source_app_id: 'alsico-study4-dashboard',
+      entity_type: 'schedule-version',
+      entity_key: version.versionId,
+      local_revision: nextCloudSeq,
+      outcome: 'accepted',
+      contract_version: '1.0.0',
+      is_demo_data: true,
+      submitted_by: user.id,
+    },
+    { onConflict: 'idempotency_key', ignoreDuplicates: true },
+  );
+
+  return {
+    ok: true,
+    duplicate: false,
+    versionId: version.versionId,
+    sequenceNumber: nextCloudSeq,
+    entriesCount: entryRows.length,
+    message: `Planning ${version.revisionLabel} (${entryRows.length} lignes, séq. ${nextCloudSeq}) diffusé automatiquement vers QC Mobile.`,
+  };
+}

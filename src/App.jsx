@@ -17,6 +17,7 @@ import { createDefaultFieldConfig } from './config/scheduleFields.js';
 import { buildFictionalDemoState } from './modules/analytics/index.js';
 import {
   fetchCurrentUserRole,
+  pushScheduleVersionToSupabase,
   subscribeToEcosystemRealtime,
 } from './modules/sync/index.js';
 import {
@@ -112,6 +113,9 @@ export function App() {
 
   useEffect(() => {
     if (!supabaseUser || isDemoMode) return undefined;
+    pullAndReconcileSupabaseQc()
+      .then(() => refreshState())
+      .catch(() => {});
     const unsub = subscribeToEcosystemRealtime({
       onChange: () => {
         pullAndReconcileSupabaseQc()
@@ -170,6 +174,26 @@ export function App() {
     const res = await fn(...args);
     await refreshState();
     return res;
+  };
+
+  const handlePublishSchedule = async (...args) => {
+    const newVersion = await publishScheduleVersion(...args);
+    await refreshState();
+    if (supabaseUser && !isDemoMode && newVersion?.versionId) {
+      const pushRes = await pushScheduleVersionToSupabase(newVersion);
+      notify(pushRes.message, pushRes.ok ? 'ok' : 'warn');
+    }
+    return newVersion;
+  };
+
+  const handlePushActiveSchedule = async () => {
+    if (!realActiveVersion || isDemoMode) return;
+    if (!supabaseUser) {
+      notify('Connectez-vous à Supabase (superviseur ou admin) pour diffuser le planning.', 'warn');
+      return;
+    }
+    const pushRes = await pushScheduleVersionToSupabase(realActiveVersion);
+    notify(pushRes.message, pushRes.ok ? 'ok' : 'err');
   };
 
   return (
@@ -322,8 +346,10 @@ export function App() {
               auditLog={state.auditLog}
               activeVersion={realActiveVersion}
               activeVersionId={state.activeVersionId}
+              supabaseUser={supabaseUser}
               onSaveProfile={wrapMutation(saveMappingProfile)}
-              onPublishVersion={wrapMutation(publishScheduleVersion)}
+              onPublishVersion={handlePublishSchedule}
+              onPushActiveSchedule={handlePushActiveSchedule}
               onRevokeVersion={wrapMutation(revokeScheduleVersion)}
               onRollbackVersion={wrapMutation(rollbackToVersion)}
               onRecordExport={wrapMutation(recordExportAuditEvent)}

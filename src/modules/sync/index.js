@@ -20,6 +20,7 @@ export {
 export {
   createSupabaseSyncAdapter,
   pullEcosystemUpdatesFromSupabase,
+  pushScheduleVersionToSupabase,
   fetchCurrentUserRole,
   subscribeToEcosystemRealtime,
 } from './supabaseSyncAdapter.js';

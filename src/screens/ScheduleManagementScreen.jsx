@@ -14,8 +14,10 @@ export function ScheduleManagementScreen({
   auditLog,
   activeVersion,
   activeVersionId,
+  supabaseUser = null,
   onSaveProfile,
   onPublishVersion,
+  onPushActiveSchedule,
   onRevokeVersion,
   onRollbackVersion,
   onRecordExport,
@@ -33,6 +35,21 @@ export function ScheduleManagementScreen({
             <code className="mono">alsico-study4-schedule-export v1.0.0</code>.
           </p>
         </div>
+        {activeVersion && onPushActiveSchedule && (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={onPushActiveSchedule}
+            title={
+              supabaseUser
+                ? 'Diffuser la version active vers QC Mobile via Supabase Realtime'
+                : 'Connectez-vous à Supabase (superviseur / admin) pour diffuser'
+            }
+          >
+            <Icons.Upload width={14} height={14} />
+            Diffuser vers QC Mobile
+          </button>
+        )}
       </div>
 
       <div className="tab-bar" role="tablist">
